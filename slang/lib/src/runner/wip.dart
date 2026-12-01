@@ -466,7 +466,13 @@ class WipInvocationCollection {
     }
 
     final invocationsList = <WipInvocationMatch>[];
-    for (final match in regex.allMatches(sourceSanitized)) {
+    int searchStart = 0;
+    while (true) {
+      final match = regex.allMatches(sourceSanitized, searchStart).firstOrNull;
+      if (match == null) {
+        break;
+      }
+
       String original = match.group(0)!;
       final path = match.group(1)!;
       String value = match.group(2)!;
@@ -493,6 +499,10 @@ class WipInvocationCollection {
           }
         }
       }
+
+      // Continue after the trimmed invocation, not after the greedy match.
+      // Otherwise, further invocations on the same line would be skipped.
+      searchStart = match.start + original.length;
 
       // Track occurrence count for each distinct casing of new path segments.
       _trackCasingOccurrences(path, baseCasingTree);

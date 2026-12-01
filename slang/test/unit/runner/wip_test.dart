@@ -187,6 +187,22 @@ f(
       expect(result.correctedPaths, {});
     });
 
+    test('Should find multiple invocations on the same line', () {
+      final result = f(
+          r"final s = expanded ? t.$wip.a('Show less') : t.$wip.b('Show all');");
+
+      expect(result.map, {
+        'a': 'Show less',
+        'b': 'Show all',
+      });
+      expect(result.list.length, 2);
+      expect(result.list[0].original, r"t.$wip.a('Show less')");
+      expect(result.list[0].path, 'a');
+      expect(result.list[1].original, r"t.$wip.b('Show all')");
+      expect(result.list[1].path, 'b');
+      expect(result.correctedPaths, {});
+    });
+
     test('Should find invocation with interpolation', () {
       final result = f(r'''
 final greeting = t.$wip.welcome.message('Hello, $name!');
